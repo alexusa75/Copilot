@@ -6,7 +6,7 @@ It is a small app that runs on your own computer and opens in your web browser. 
 
 ![A finished import: each file with its name, tags and description in the Brand Kit](docs/images/import-finished.png)
 
-[Install it](#install-it) | [What gets installed](#what-gets-installed) | [Before you start](#before-you-start) | [Use it](#use-it) | [Download by hand](#download-by-hand) | [Update or remove it](#update-or-remove-it) | [Help](#help)
+[Install it](#install-it) | [What gets installed](#what-gets-installed) | [Before you start](#before-you-start) | [Use it](#use-it) | [What each button does](#what-each-button-does) | [Download by hand](#download-by-hand) | [Update or remove it](#update-or-remove-it) | [Help](#help)
 
 ## Install it
 
@@ -105,6 +105,44 @@ You need:
 **How long does it take?** Plan a few minutes for each import. After the files are uploaded, the app waits for Copilot to write its own tags and description for each one (up to 2 minutes for every 20 files), and then refreshes the Brand Kit index. In our test, 9 icons took a little over 2 minutes.
 
 The [customer guide](docs/customer-guide.md) explains every step and option.
+
+## What each button does
+
+The buttons are listed in the order you use them. Only **Import to Brand Kit...**, **Finish waiting files** and **Refresh the Brand Kit index** can change your Brand Kit, and each one asks you to confirm first. The other buttons never change anything in Brand Kit or SharePoint.
+
+| Button | What it does | Changes your Brand Kit? |
+|---|---|---|
+| **Connect** | Signs in with the work account you entered and lists your Personal Brand Kits. The first time, a Microsoft sign-in window opens: sign in there. | No |
+| **Sign out and sign in as ...** | Appears only when this computer is signed in to Brand Kit with another account or organization. It removes the app's saved sign-in, then opens a sign-in window for the account you entered. Your settings and import records are kept. | No |
+| **Validate all** | Checks everything and tells you what to fix: your sign-in, that you can edit the Brand Kit, each SharePoint folder, the supported files, the tags and description columns, and your choice for Copilot's tags and description. If a column name is wrong, select one of the names it suggests. A sign-in window can open for SharePoint. | No |
+| **Preview import (dry run)** | Lists every file with its name in Brand Kit, its tags and its description, and whether it will be imported or skipped, with the reason. Nothing is uploaded. | No |
+| **Save configuration** | Saves what you entered on the page, on your computer, so it is filled in the next time you start the app. | No |
+| **Import to Brand Kit...** | Checks everything again and shows the import plan. Choose **All files**, or only the first few files as a test. The import starts only when you select the green button under the plan, for example **Import 9 files into "Contoso Brand"**, and confirm. **Cancel** closes the plan. [More](#what-happens-during-an-import) | Yes, after you confirm |
+| **Finish waiting files** | Completes the files that Copilot had not finished when an import ended: it adds your description after Copilot's or, with **Use only mine**, removes Copilot's tags and description. [More](#finish-waiting-files) | Yes, after you confirm |
+| **Refresh the Brand Kit index** | Makes Brand Kit's **Edit details** show the current tags and descriptions, if it still shows old ones. [More](#refresh-the-brand-kit-index) | Only a temporary image, after you confirm |
+| **Quit** (top right) | Stops Brand Kit Importer. Your settings are kept. If an import is running, it asks first. | No |
+
+### What happens during an import
+
+1. Brand Kit copies each file from SharePoint, and the app writes your tags and checks them.
+2. Copilot writes its own tags and description for each file. The app waits for this, up to 2 minutes for every 20 files.
+3. The app adds your description after Copilot's. With **Use only mine**, it removes Copilot's tags and description instead, so only yours remain.
+4. The app refreshes the Brand Kit index, so Brand Kit shows the new tags and descriptions.
+
+At the end, the page shows what was imported, skipped and failed. Files that are already in the kit are always skipped, so importing again never creates duplicates.
+
+### Finish waiting files
+
+Sometimes Copilot takes longer than the import waits. Those files are in Brand Kit with your tags, but your description was not added yet or, with **Use only mine**, Copilot's tags and description were not removed yet. The page then says how many files are waiting.
+
+A few minutes later, select **Finish waiting files** to complete them. Files that Copilot still has not finished keep waiting: try again later. It finishes only files imported from this computer.
+
+### Refresh the Brand Kit index
+
+Brand Kit's **Edit details** shows tags and descriptions from an index that Brand Kit updates on its own, so for a while it can show old values. Every import already refreshes it at the end. If **Edit details** still shows old tags or descriptions, select this button:
+
+- If the index is up to date, nothing changes.
+- If it is out of date, the app uploads a small temporary image named "index refresh probe", which makes Brand Kit rebuild the index, and then deletes it. This takes up to 3 minutes. Then reload Brand Kit in your browser.
 
 ## Download by hand
 
