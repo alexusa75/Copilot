@@ -4,7 +4,7 @@ For Windows 10 and 11 (64-bit), with an Intel, AMD or Arm processor. [Back to th
 
 ## Install it
 
-1. **[Download the Windows installer](https://github.com/alexusa75/Copilot/releases/download/brandkit-importer-v0.2.3/BrandKitImporter-Windows-Setup.zip)**. The same file works on every Windows computer.
+1. **[Download the Windows installer](https://github.com/alexusa75/Copilot/releases/download/brandkit-importer-v0.3.0/BrandKitImporter-Windows-Setup.zip)**. The same file works on every Windows computer.
 2. Right-click the downloaded .zip file, select **Extract All**, then **Extract**.
 3. In the folder that opens, double-click **Install Brand Kit Importer**.
 4. Read what will be installed, type `Y` and press Enter. When it is done, it offers to start the app.
@@ -25,12 +25,12 @@ To avoid the warning, do this before step 2: right-click the .zip file, select *
 This is the list on a computer with an Intel or AMD processor that already has Microsoft Edge:
 
 ```text
-  Brand Kit Importer 0.2.3 setup
+  Brand Kit Importer 0.3.0 setup
   This computer: Windows 11 Enterprise, Intel or AMD processor
   A community tool, provided as is. It is not a Microsoft product.
 
   WHAT WILL BE INSTALLED
-  1. Brand Kit Importer 0.2.3 for Windows (Intel or AMD)
+  1. Brand Kit Importer 0.3.0 for Windows (Intel or AMD)
        What it does   Imports images and icons from SharePoint into a Microsoft 365 Copilot Brand Kit
        Download       43 MB from GitHub (alexusa75/Copilot), checked with SHA-256
        Folder         C:\Users\you\AppData\Local\Programs\Brand Kit Importer (116 MB)
@@ -48,6 +48,15 @@ This is the list on a computer with an Intel or AMD processor that already has M
 ```
 
 If the computer has neither Microsoft Edge nor Google Chrome, the list also has Microsoft Edge, which it installs from Microsoft with winget, the Windows package manager.
+
+## Update it
+
+1. In the app, select **Quit** at the top right of the page, and close the browser tab. The version you have is next to that button.
+2. **[Download the new Windows installer](https://github.com/alexusa75/Copilot/releases/download/brandkit-importer-v0.3.0/BrandKitImporter-Windows-Setup.zip)** and extract it, as in steps 1 and 2 above. An installer you downloaded before installs its own, older version.
+3. Double-click **Install Brand Kit Importer** in the new folder. Under **ALREADY ON THIS COMPUTER**, it shows the version it will replace. Type `Y` and press Enter.
+4. Start **Brand Kit Importer** as usual. The top right of the page now shows **v0.3.0**.
+
+Your sign-in, settings and import records are kept. If an import had stopped in version 0.2, [finish it like this](../README.md#finish-an-import-that-stopped-in-version-02).
 
 ## Start it
 
@@ -79,6 +88,6 @@ To open one of these folders, press the Windows key and R, paste the address and
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup-files\Install-BrandKitImporter.ps1 -Yes
   ```
 
-  `-InstallDir <folder>` installs somewhere else and `-NoShortcuts` adds no shortcuts. It returns 0 when the app is installed and ready, 2 when it stopped, and 3 when the app is installed but its check found a problem.
-- On computers that cannot download from GitHub, put `brandkit-importer-0.2.3-windows-x64.zip` or `brandkit-importer-0.2.3-windows-arm64.zip` next to **Install Brand Kit Importer**. It uses that file, after checking it, instead of downloading.
+  The same command updates an earlier version; the app must not be running. `-InstallDir <folder>` installs somewhere else and `-NoShortcuts` adds no shortcuts. It returns 0 when the app is installed and ready, 2 when it stopped, and 3 when the app is installed but its check found a problem.
+- On computers that cannot download from GitHub, put `brandkit-importer-0.3.0-windows-x64.zip` or `brandkit-importer-0.3.0-windows-arm64.zip` next to **Install Brand Kit Importer**. It uses that file, after checking it, instead of downloading.
 - The [admin and security page](../docs/admin-security.md) covers application control, proxies, network addresses and settings.

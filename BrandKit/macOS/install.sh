@@ -1,8 +1,8 @@
 #!/bin/bash
-# Installs Brand Kit Importer 0.2.3 for the current user of this Mac.
+# Installs Brand Kit Importer 0.3.0 for the current user of this Mac, or updates an earlier version to it.
 #
-# Run it in Terminal:
-#   /bin/bash -c "$(curl -fsSL --retry 3 https://raw.githubusercontent.com/alexusa75/Copilot/master/BrandKit/macOS/install.sh)"
+# Run it in Terminal. This line downloads this file to your home folder, then runs it:
+#   curl -fsSL --retry 3 -o ~/brandkit-setup.sh https://raw.githubusercontent.com/alexusa75/Copilot/master/BrandKit/macOS/install.sh && bash ~/brandkit-setup.sh
 #
 # It first lists everything it will install and asks before it changes anything. Then it:
 #   1. downloads Brand Kit Importer for this Mac (Apple silicon or Intel) from GitHub,
@@ -13,15 +13,15 @@
 # It needs no administrator rights, no Node.js and no GitHub Copilot.
 #
 # Option: --yes installs without asking (for IT and unattended use).
-# If this Mac cannot download from GitHub, save this file and the package (brandkit-importer-0.2.3-macos-arm64.tar.gz or
-# brandkit-importer-0.2.3-macos-x64.tar.gz) in one folder and run: /bin/bash install.sh
+# If this Mac cannot download from GitHub, save this file and the package (brandkit-importer-0.3.0-macos-arm64.tar.gz or
+# brandkit-importer-0.3.0-macos-x64.tar.gz) in one folder and run: /bin/bash install.sh
 #
 # Written for the bash 3.2 that comes with macOS.
 
 APP="Brand Kit Importer"
-VERSION="0.2.3"
+VERSION="0.3.0"
 PAGE="https://github.com/alexusa75/Copilot/tree/master/BrandKit"
-DOWNLOAD_FROM="https://github.com/alexusa75/Copilot/releases/download/brandkit-importer-v0.2.3"
+DOWNLOAD_FROM="https://github.com/alexusa75/Copilot/releases/download/brandkit-importer-v0.3.0"
 CHROME_URL="https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg"
 TARGET="$HOME/Applications/$APP"
 LAUNCHER="$HOME/Applications/$APP.app"
@@ -78,7 +78,14 @@ find_browser() {
   return 1
 }
 
-is_running() { pgrep -f "$TARGET/runtime/bin/node" >/dev/null 2>&1; }
+# Right after Quit, the app needs a moment to close.
+is_running() {
+  for _ in 1 2 3 4 5; do
+    pgrep -f "$TARGET/runtime/bin/node" >/dev/null 2>&1 || return 1
+    sleep 1
+  done
+  return 0
+}
 
 wait_until_stopped() {
   local attempt=0
@@ -134,9 +141,9 @@ main() {
   # Apple silicon also reports an Intel processor to programs that run under Rosetta, so this asks the hardware.
   local kind file sha size disk
   if [ "$(sysctl -in hw.optional.arm64 2>/dev/null)" = "1" ]; then
-    kind="Apple silicon"; file="brandkit-importer-0.2.3-macos-arm64.tar.gz"; sha="5bcf23eb596344131dccf81de08464f990f63c3a3dc87f80f939037ff5eaf9b2"; size="48"; disk="161"
+    kind="Apple silicon"; file="brandkit-importer-0.3.0-macos-arm64.tar.gz"; sha="9a690db6efefeaa0ea15378f48ab0af27b6f6edd2f64b203170bf843a74a4ec9"; size="48"; disk="161"
   else
-    kind="Intel"; file="brandkit-importer-0.2.3-macos-x64.tar.gz"; sha="4c72a22fca9fa08595e6b0a34c000b52b8b64772a5d5582557ee68b8398c00a7"; size="49"; disk="163"
+    kind="Intel"; file="brandkit-importer-0.3.0-macos-x64.tar.gz"; sha="2ebc8f6370228f7b36364054d2cb8682410c02866bfae8a7a58839d7700d2491"; size="49"; disk="163"
   fi
 
   local browser installed=""
@@ -201,9 +208,10 @@ main() {
   line "[3/4] Installing..."
   mkdir -p "$WORK/new" "$HOME/Applications" || stop "The folder $HOME/Applications could not be created. Nothing was changed."
   tar -xzf "$package" -C "$WORK/new" || stop "The package could not be extracted. Nothing was changed."
-  # A package that was downloaded with a web browser carries a mark that makes macOS block the app. Its checksum is
-  # the expected one and you agreed to install it, so the mark is removed from these files only.
-  xattr -dr com.apple.quarantine "$WORK/new" 2>/dev/null
+  # Only a package that was downloaded with a web browser and saved next to this file carries a mark that makes macOS
+  # block the app. Its checksum is the expected one and you agreed to install it, so the mark is removed from these
+  # files only.
+  if xattr -p com.apple.quarantine "$package" >/dev/null 2>&1; then xattr -dr com.apple.quarantine "$WORK/new" 2>/dev/null; fi
   if [ -e "$TARGET" ]; then mv "$TARGET" "$WORK/previous" || stop "The earlier version could not be replaced. Nothing was changed."; fi
   if ! mv "$WORK/new/$APP" "$TARGET"; then
     if [ -e "$WORK/previous" ]; then mv "$WORK/previous" "$TARGET"; fi

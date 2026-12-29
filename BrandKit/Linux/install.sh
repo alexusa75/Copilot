@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Installs Brand Kit Importer 0.2.3 for the current user of this Linux computer.
+# Installs Brand Kit Importer 0.3.0 for the current user of this Linux computer, or updates an earlier version to it.
 #
-# Run it in a terminal:
-#   bash -c "$(curl -fsSL --retry 3 https://raw.githubusercontent.com/alexusa75/Copilot/master/BrandKit/Linux/install.sh)"
+# Run it in a terminal. This line downloads this file to your home folder, then runs it:
+#   curl -fsSL --retry 3 -o ~/brandkit-setup.sh https://raw.githubusercontent.com/alexusa75/Copilot/master/BrandKit/Linux/install.sh && bash ~/brandkit-setup.sh
 # or, on a computer without curl:
-#   bash -c "$(wget -qO- https://raw.githubusercontent.com/alexusa75/Copilot/master/BrandKit/Linux/install.sh)"
+#   wget -qO ~/brandkit-setup.sh https://raw.githubusercontent.com/alexusa75/Copilot/master/BrandKit/Linux/install.sh && bash ~/brandkit-setup.sh
 #
 # It first lists everything it will install and asks before it changes anything. Then it:
 #   1. downloads Brand Kit Importer for this computer (x64 or Arm64) from GitHub,
@@ -15,13 +15,13 @@
 # (apt or dnf). Only those need sudo. It needs no Node.js and no GitHub Copilot.
 #
 # Option: --yes installs without asking (for IT and unattended use).
-# If this computer cannot download from GitHub, save this file and the package (brandkit-importer-0.2.3-linux-x64.tar.gz or
-# brandkit-importer-0.2.3-linux-arm64.tar.gz) in one folder and run: bash install.sh
+# If this computer cannot download from GitHub, save this file and the package (brandkit-importer-0.3.0-linux-x64.tar.gz or
+# brandkit-importer-0.3.0-linux-arm64.tar.gz) in one folder and run: bash install.sh
 
 APP="Brand Kit Importer"
-VERSION="0.2.3"
+VERSION="0.3.0"
 PAGE="https://github.com/alexusa75/Copilot/tree/master/BrandKit"
-DOWNLOAD_FROM="https://github.com/alexusa75/Copilot/releases/download/brandkit-importer-v0.2.3"
+DOWNLOAD_FROM="https://github.com/alexusa75/Copilot/releases/download/brandkit-importer-v0.3.0"
 CHROME_FROM="https://dl.google.com/linux/direct"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 TARGET="$DATA/brandkit-importer"
@@ -75,7 +75,14 @@ find_browser() {
 
 has_library() { PATH="$PATH:/sbin:/usr/sbin" ldconfig -p 2>/dev/null | grep -q "$1"; }
 
-is_running() { pgrep -f "$TARGET/runtime/bin/node" >/dev/null 2>&1; }
+# Right after Quit, the app needs a moment to close.
+is_running() {
+  for _ in 1 2 3 4 5; do
+    pgrep -f "$TARGET/runtime/bin/node" >/dev/null 2>&1 || return 1
+    sleep 1
+  done
+  return 0
+}
 
 wait_until_stopped() {
   local attempt=0
@@ -121,10 +128,10 @@ main() {
   local kind file sha size disk chrome_deb chrome_rpm
   case "$(uname -m)" in
     x86_64)
-      kind="x64"; file="brandkit-importer-0.2.3-linux-x64.tar.gz"; sha="0db797bd045537b4d0a5784862b96066b9b3a4639647bf9ad6787dc742ca807a"; size="54"; disk="166"
+      kind="x64"; file="brandkit-importer-0.3.0-linux-x64.tar.gz"; sha="8d12f55bd2e30e2a45a684cdd01be17760d0590eed9e4bb3f2524a335f3cea5d"; size="54"; disk="166"
       chrome_deb="google-chrome-stable_current_amd64.deb"; chrome_rpm="google-chrome-stable_current_x86_64.rpm" ;;
     aarch64|arm64)
-      kind="Arm64"; file="brandkit-importer-0.2.3-linux-arm64.tar.gz"; sha="223615b63a65d86b4c5b96b01319d52a1455e25b4b221271fca0047dfabd9703"; size="53"; disk="166"
+      kind="Arm64"; file="brandkit-importer-0.3.0-linux-arm64.tar.gz"; sha="828874bff34d3a886f53fdc78bac046f8d6ab3f9a6d26265a5f494666efcb063"; size="53"; disk="167"
       chrome_deb="google-chrome-stable_current_arm64.deb"; chrome_rpm="google-chrome-stable_current_aarch64.rpm" ;;
     *) stop "$APP needs an x64 or Arm64 computer; this one is $(uname -m). Nothing was changed." ;;
   esac

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs Brand Kit Importer 0.2.3 for the current Windows user.
+  Installs Brand Kit Importer 0.3.0 for the current Windows user.
 
 .DESCRIPTION
   Double-click "Install Brand Kit Importer.cmd", in the folder above this one, to run this setup.
@@ -17,7 +17,7 @@
 
   If this computer cannot download from GitHub, put the package next to "Install Brand Kit Importer.cmd" or this file,
   and the setup uses it:
-  brandkit-importer-0.2.3-windows-x64.zip or brandkit-importer-0.2.3-windows-arm64.zip
+  brandkit-importer-0.3.0-windows-x64.zip or brandkit-importer-0.3.0-windows-arm64.zip
 
 .PARAMETER Yes
   Installs without asking, for IT and unattended use. If a browser is missing, this also accepts Microsoft Edge's terms.
@@ -36,12 +36,12 @@ param(
 )
 
 $AppName = 'Brand Kit Importer'
-$Version = '0.2.3'
+$Version = '0.3.0'
 $Page = 'https://github.com/alexusa75/Copilot/tree/master/BrandKit'
-$DownloadFrom = 'https://github.com/alexusa75/Copilot/releases/download/brandkit-importer-v0.2.3'
+$DownloadFrom = 'https://github.com/alexusa75/Copilot/releases/download/brandkit-importer-v0.3.0'
 $Packages = @{
-  x64   = @{ File = 'brandkit-importer-0.2.3-windows-x64.zip'; Sha256 = 'ae24234c5644519c7f95b39c76088a0286b8d11b9bd4284ad92d0145cbdf08cd'; DownloadMB = '43'; DiskMB = '116'; Computer = 'Intel or AMD' }
-  arm64 = @{ File = 'brandkit-importer-0.2.3-windows-arm64.zip'; Sha256 = '81cba779008d7da5366eb9b7110e76a56dd45002b2d901d969e882aa5ce6fa4d'; DownloadMB = '39'; DiskMB = '104'; Computer = 'Arm' }
+  x64   = @{ File = 'brandkit-importer-0.3.0-windows-x64.zip'; Sha256 = 'bcb33a0e1fc68194c4fccedd2ca1e75e4a028b576bbfc0790132b8a8433e9d3f'; DownloadMB = '43'; DiskMB = '116'; Computer = 'Intel or AMD' }
+  arm64 = @{ File = 'brandkit-importer-0.3.0-windows-arm64.zip'; Sha256 = 'bfbd5b2a44831d132e9505609653fcd4a767d824f72405ef41d449821d280089'; DownloadMB = '39'; DiskMB = '104'; Computer = 'Arm' }
 }
 
 if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
@@ -104,8 +104,13 @@ function Get-InstalledVersion {
   return (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json).version
 }
 
+# Right after Quit, the app needs a moment to close.
 function Test-Running {
-  return [bool](Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$InstallDir\", [StringComparison]::OrdinalIgnoreCase) })
+  for ($i = 0; $i -lt 5; $i++) {
+    if (-not (Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$InstallDir\", [StringComparison]::OrdinalIgnoreCase) })) { return $false }
+    Start-Sleep -Seconds 1
+  }
+  return $true
 }
 
 function Wait-UntilStopped {
@@ -141,6 +146,14 @@ function Save-Download([string]$Url, [string]$File) {
   } finally {
     foreach ($item in @($target, $source, $response)) { if ($item) { $item.Dispose() } }
   }
+}
+
+# Get-FileHash is not found when a program started from PowerShell 7 runs this script, so .NET does the work.
+function Get-Sha256([string]$File) {
+  $stream = [IO.File]::OpenRead($File)
+  $hash = New-Object Security.Cryptography.SHA256CryptoServiceProvider
+  try { return [BitConverter]::ToString($hash.ComputeHash($stream)).Replace('-', '') }
+  finally { $hash.Dispose(); $stream.Dispose() }
 }
 
 # Antivirus programs can hold new files for a moment, so a move is tried again before it fails.
@@ -240,7 +253,7 @@ try {
   }
 
   Write-Line '[2/4] Checking that the download is complete and unchanged (SHA-256)...'
-  $actual = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+  $actual = Get-Sha256 $file
   if ($actual -ne $package.Sha256) {
     Stop-Setup "$($package.File) is not the expected file, so it was not used and nothing was changed. If it is next to Install Brand Kit Importer, delete it. Then run this setup again. (Expected SHA-256 $($package.Sha256), got $($actual.ToLowerInvariant()).)"
   }
